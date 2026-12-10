@@ -1,4 +1,4 @@
-# Credit Risk Scoring – Application web de prédiction du risque de crédit
+# Credit Risk Scoring – End-to-End Machine Learning Web App
 
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?logo=scikitlearn&logoColor=white)
@@ -7,147 +7,151 @@
 
 ## Description
 
-Projet de data science **de bout en bout** : de l'exploration des données jusqu'au déploiement d'un modèle de machine learning dans une application web.
+An **end-to-end** data science project, from data exploration to the deployment of a machine learning model in a web application.
 
-L'application aide à décider de l'octroi d'un prêt. À partir de quelques informations sur le demandeur, elle prédit si le dossier présente un **risque de défaut faible** (crédit accordé) ou **élevé** (crédit refusé).
+The application supports loan approval decisions. From a few details about the applicant, it predicts whether the application has a **low default risk** (loan approved) or a **high default risk** (loan rejected).
 
-Le modèle est une **régression logistique** entraînée avec scikit-learn, puis servie par une application **Flask** avec une interface HTML/CSS.
+The model is a **logistic regression** trained with scikit-learn and served through a **Flask** application with an HTML/CSS interface.
 
-## Objectifs
+## Objectives
 
-- Explorer et préparer un jeu de données réel de demandes de prêt (valeurs manquantes, encodage des variables).
-- Comparer plusieurs algorithmes de classification et choisir le plus performant.
-- Réduire le modèle aux variables les plus utiles, pour une application simple à utiliser.
-- Déployer le modèle dans une application web qui renvoie une décision de crédit en temps réel.
+- Explore and prepare a real loan application dataset (missing values, encoding of categorical variables).
+- Compare several classification algorithms and select the best one.
+- Reduce the model to the most useful variables, so the application stays simple to use.
+- Deploy the model in a web application that returns a credit decision in real time.
 
-## Aperçu de l'application
+## Application preview
 
-![Application Credit Risk Assessment](images/app_screenshot.jpg)
+![Credit Risk Assessment application](images/app_screenshot.jpg)
 
-L'utilisateur renseigne trois informations :
+The user fills in three fields:
 
-| Champ | Variable | Valeurs |
+| Field | Variable | Values |
 |---|---|---|
-| Historique de crédit | `Credit_History` | 1 = remboursements passés conformes, 0 = incident |
-| Situation matrimoniale | `Married` | 1 = marié(e), 0 = autre |
-| Revenu mensuel du co-emprunteur | `CoapplicantIncome` | montant numérique |
+| Credit history | `Credit_History` | 1 = past repayments met, 0 = repayment incident |
+| Marital status | `Married` | 1 = married, 0 = other |
+| Co-applicant monthly income | `CoapplicantIncome` | numeric amount |
 
-L'application affiche alors la décision : **APPROVED – Low Default Risk** ou **REJECTED – High Credit Repayment Risk**.
+The application then displays the decision: **APPROVED – Low Default Risk** or **REJECTED – High Credit Repayment Risk**.
 
-## Architecture du projet
+## Project workflow
 
 ```mermaid
 flowchart LR
-    A[Données de prêts<br/>614 demandes] --> B[Préparation<br/>valeurs manquantes, encodage]
-    B --> C[Analyse exploratoire]
-    C --> D[Modélisation<br/>Logit, KNN, Arbre de décision]
-    D --> E[Sélection de variables<br/>3 variables retenues]
-    E --> F[Modèle final<br/>model.pkl]
-    F --> G[Application Flask<br/>app.py + templates]
-    G --> H[Décision de crédit<br/>dans le navigateur]
+    A[Loan data<br/>614 applications] --> B[Data preparation<br/>missing values, encoding]
+    B --> C[Exploratory analysis]
+    C --> D[Modeling<br/>Logistic Regression, KNN, Decision Tree]
+    D --> E[Feature selection<br/>3 variables kept]
+    E --> F[Final model<br/>model.pkl]
+    F --> G[Flask application<br/>app.py + templates]
+    G --> H[Credit decision<br/>in the browser]
 ```
 
-## Démarche
+## Methodology
 
-### 1. Données
+### 1. Data
 
-Le projet utilise le jeu de données public **Loan Prediction** (Analytics Vidhya, disponible sur Kaggle) : 614 demandes de prêt et 13 variables.
+The project uses the public **Loan Prediction** dataset (Analytics Vidhya, available on Kaggle): 614 loan applications and 13 variables.
 
-- **Variables explicatives :** sexe, situation matrimoniale, personnes à charge, niveau d'études, statut d'indépendant, revenus du demandeur et du co-emprunteur, montant et durée du prêt, historique de crédit, zone du bien.
-- **Variable cible :** `Loan_Status` (Y = prêt accordé, N = prêt refusé), recodée en 1 / 0.
+- **Explanatory variables:** gender, marital status, dependents, education, self-employment, applicant and co-applicant income, loan amount and term, credit history, property area.
+- **Target variable:** `Loan_Status` (Y = loan approved, N = loan rejected), recoded as 1 / 0.
 
-### 2. Préparation des données
+### 2. Data preparation
 
-- Séparation des variables qualitatives et quantitatives.
-- Valeurs manquantes :
-  - variables qualitatives : remplacement par la modalité la plus fréquente ;
-  - variables quantitatives : remplissage par la valeur suivante (*backward fill*).
-- Encodage des variables qualitatives avec `LabelEncoder`.
-- Suppression de l'identifiant `Loan_ID`.
+- Split of the variables into categorical and numerical.
+- Missing values:
+  - categorical variables: replaced with the most frequent category;
+  - numerical variables: filled with the next value (backward fill).
+- Encoding of categorical variables with `LabelEncoder`.
+- Removal of the `Loan_ID` identifier.
 
-### 3. Analyse exploratoire
+### 3. Exploratory analysis
 
-- Répartition de la cible : 422 prêts accordés et 192 refusés. Les classes sont déséquilibrées.
-- Croisement de la décision avec l'historique de crédit, le sexe, la situation matrimoniale, le niveau d'études et le statut d'indépendant.
-- Relation entre les revenus (demandeur, co-emprunteur) et la décision.
+- Target distribution: 422 approved loans and 192 rejected. The classes are imbalanced.
+- Loan decision crossed with credit history, gender, marital status, education and self-employment.
+- Relationship between income (applicant, co-applicant) and the decision.
 
-L'**historique de crédit** ressort nettement comme le facteur le plus discriminant.
+**Credit history** clearly stands out as the most discriminating factor.
 
-### 4. Modélisation
+### 4. Modeling
 
-- Découpage apprentissage / test (80 % / 20 %), **stratifié** sur la cible pour conserver la proportion de prêts accordés.
-- Trois modèles comparés : **régression logistique**, **k plus proches voisins (KNN)**, **arbre de décision**.
-- Métrique : **accuracy** sur l'échantillon de test.
+- Train/test split (80% / 20%), **stratified** on the target to keep the share of approved loans in both sets.
+- Three classification models compared:
+  - **Logistic Regression**;
+  - **K-Nearest Neighbors (KNN)**;
+  - **Decision Tree**.
+- Metric: **accuracy** on the test set.
+- **Logistic Regression** was selected as the final model, as it achieved the highest accuracy.
 
-### 5. Sélection de variables
+### 5. Feature selection
 
-Le modèle a été réentraîné sur trois variables seulement : `Credit_History`, `Married`, `CoapplicantIncome`. La régression logistique garde la même performance qu'avec les 11 variables, et le formulaire de l'application devient beaucoup plus simple.
+The models were retrained on only three variables: `Credit_History`, `Married` and `CoapplicantIncome`. Logistic regression keeps the same accuracy as with all 11 variables, and the application form becomes much simpler.
 
-### 6. Déploiement
+### 6. Deployment
 
-- Le modèle final est sauvegardé avec `pickle` (`model.pkl`).
-- `app.py` charge le modèle, reçoit les données du formulaire (route `/predict`) et renvoie la décision à la page HTML.
-- L'interface est construite avec un template Jinja2 (`templates/index.html`) et une feuille de style (`static/style.css`).
+- The final model is saved with `pickle` (`model.pkl`).
+- `app.py` loads the model, receives the form data (`/predict` route) and sends the decision back to the HTML page.
+- The interface uses a Jinja2 template (`templates/index.html`) and a stylesheet (`static/style.css`).
 
-## Résultats
+## Results
 
-Accuracy sur l'échantillon de test (123 demandes) :
+Accuracy on the test set (123 applications):
 
-| Modèle | 11 variables | 3 variables |
+| Model | 11 variables | 3 variables |
 |---|---|---|
-| **Régression logistique** | **85,4 %** | **85,4 %** |
-| Arbre de décision | 67,5 % | 70,7 % |
-| KNN | 65,0 % | 69,9 % |
+| **Logistic Regression** | **85.4%** | **85.4%** |
+| Decision Tree | 67.5% | 70.7% |
+| KNN | 65.0% | 69.9% |
 
-Pour comparaison, un modèle qui accorderait tous les prêts aurait une accuracy d'environ 69 % (part de la classe majoritaire).
+For comparison, a model that approved every loan would reach an accuracy of about 69% (the share of the majority class).
 
-- La **régression logistique** est le modèle le plus performant : c'est elle qui est déployée.
-- Réduire le modèle à 3 variables **ne dégrade pas** sa performance.
-- Dans le modèle final, l'**historique de crédit** a de loin le poids le plus fort : un incident de remboursement fait fortement baisser la probabilité d'accord.
+- **Logistic Regression** performs best: it is the model deployed in the application.
+- Reducing the model to 3 variables **does not lower** its accuracy.
+- In the final model, **credit history** has by far the largest weight: a repayment incident sharply lowers the probability of approval.
 
-## Limites et pistes d'amélioration
+## Limitations and next steps
 
-- **Évaluation :** l'accuracy seule ne suffit pas avec des classes déséquilibrées. Il faudrait ajouter la matrice de confusion, la précision, le rappel, le F1-score et l'AUC, et utiliser une validation croisée.
-- **Préparation :** l'imputation par *backward fill* dépend de l'ordre des lignes ; une imputation par la médiane ou par modèle serait plus robuste. Un `Pipeline` scikit-learn (imputation, standardisation, modèle) rendrait le traitement reproductible de bout en bout.
-- **Modèles :** tester d'autres algorithmes (forêt aléatoire, gradient boosting) et optimiser les hyperparamètres.
-- **Équité :** la situation matrimoniale est une caractéristique personnelle. Son usage dans une décision de crédit réelle pose une question de non-discrimination ; une version métier devrait la remplacer par des variables financières (revenus, montant et durée du prêt, taux d'endettement).
-- **Application :** ajouter la probabilité de défaut à côté de la décision, valider les saisies et déployer l'application en ligne (Render, Heroku…).
+- **Evaluation:** accuracy alone is not enough with imbalanced classes. Next steps are the confusion matrix, precision, recall, F1 score and AUC, plus cross-validation.
+- **Preparation:** backward-fill imputation depends on the row order; median or model-based imputation would be more robust. A scikit-learn `Pipeline` (imputation, scaling, model) would make the processing fully reproducible.
+- **Models:** test other algorithms (random forest, gradient boosting) and tune hyperparameters.
+- **Fairness:** marital status is a personal characteristic. Using it in a real credit decision raises a non-discrimination issue; a production version should replace it with financial variables (income, loan amount and term, debt-to-income ratio).
+- **Application:** show the default probability next to the decision, validate user inputs and deploy the application online (Render, Heroku…).
 
-## Outils
+## Tools
 
-| Outil | Usage |
+| Tool | Use |
 |---|---|
-| **Python** | Langage principal |
-| **pandas, NumPy** | Préparation des données |
-| **Matplotlib, seaborn** | Analyse exploratoire et visualisation |
-| **scikit-learn** | Encodage, découpage, modélisation, évaluation |
-| **pickle** | Sauvegarde du modèle |
-| **Flask, Jinja2** | Application web et rendu des pages |
-| **HTML, CSS** | Interface utilisateur |
-| **Jupyter Notebook** | Analyse et modélisation |
+| **Python** | Main language |
+| **pandas, NumPy** | Data preparation |
+| **Matplotlib, seaborn** | Exploratory analysis and visualization |
+| **scikit-learn** | Encoding, train/test split, modeling, evaluation |
+| **pickle** | Model serialization |
+| **Flask, Jinja2** | Web application and page rendering |
+| **HTML, CSS** | User interface |
+| **Jupyter Notebook** | Analysis and modeling |
 
-## Structure du dépôt
+## Repository structure
 
 ```
 Credit-risk-app/
 ├── README.md
-├── requirements.txt         # dépendances Python
+├── requirements.txt         # Python dependencies
 ├── .gitignore
-├── model_credit.ipynb       # préparation, exploration, modélisation
-├── model.pkl                # modèle final (régression logistique)
-├── app.py                   # application Flask
+├── model_credit.ipynb       # preparation, exploration, modeling
+├── model.pkl                # final model (logistic regression)
+├── app.py                   # Flask application
 ├── templates/
-│   └── index.html           # page web (formulaire + résultat)
+│   └── index.html           # web page (form + result)
 ├── static/
-│   ├── style.css            # mise en forme
-│   └── *.jpg / *.jpeg       # images de l'interface
+│   ├── style.css            # styling
+│   └── *.jpg / *.jpeg       # interface images
 └── images/
-    └── app_screenshot.jpg   # capture de l'application
+    └── app_screenshot.jpg   # application screenshot
 ```
 
-## Utilisation
+## Usage
 
-1. Cloner le dépôt et installer les dépendances :
+1. Clone the repository and install the dependencies:
 
 ```bash
 git clone https://github.com/MeriemDataSc/Credit-risk-app.git
@@ -155,19 +159,18 @@ cd Credit-risk-app
 pip install -r requirements.txt
 ```
 
-2. Lancer l'application :
+2. Run the application:
 
 ```bash
 python app.py
 ```
 
-3. Ouvrir http://127.0.0.1:5000 dans un navigateur, remplir le formulaire et cliquer sur **EVALUATE RISK**.
+3. Open http://127.0.0.1:5000 in a browser, fill in the form and click **EVALUATE RISK**.
 
-Pour réentraîner le modèle, télécharger le fichier `train_u6lujuX_CVtuZ9i` du jeu de données Loan Prediction, le placer à la racine du dépôt et exécuter `model_credit.ipynb`. Le fichier de données n'est pas inclus dans le dépôt.
+To retrain the model, download the `train_u6lujuX_CVtuZ9i` file from the Loan Prediction dataset, place it at the root of the repository and run `model_credit.ipynb`. The data file is not included in the repository.
 
-## Auteure
+## Author
 
-**Meriem Arour** – Master II Économétrie et Data Science, Aix-Marseille Université
+**Meriem Arour** – Master's in Econometrics and Data Science (M2), Aix-Marseille University
 
 [LinkedIn](https://www.linkedin.com/in/meriem-arour) · [GitHub](https://github.com/MeriemDataSc)
-
